@@ -1,0 +1,97 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Modelo Funcional · Registro Histórico Inmutable</p>
+      <h1>Revisiones DGTE</h1>
+      <p class="subtitle">
+        Registro diario único por aeronave y fecha con instantánea automática e inmutable de los pasajeros a bordo.
+      </p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="cargarDatos()" [disabled]="loading()">
+      Actualizar histórico
+    </button>
+  </header>
+
+  <div class="module-grid">
+    <article class="panel">
+      <h2>Registrar Revisión</h2>
+      <p class="panel-desc">Evento <code>newRevision(nombreRevisor, aeronaveRevisada, fecha)</code> · ID autoincremental</p>
+
+      <form (ngSubmit)="registrarRevision()" class="form-stack">
+
+        <label class="field">
+          <span>Nombre del Revisor (DGTE) *</span>
+          <input type="text" name="nombreRevisor" [(ngModel)]="nombreRevisor" placeholder="Ej. Inspectora Vega" />
+        </label>
+
+        <label class="field">
+          <span>Aeronave Revisada *</span>
+          <select name="idAeronaveRevisada" [(ngModel)]="idAeronaveRevisada">
+            <option [ngValue]="null">-- Seleccionar aeronave --</option>
+            @for (a of aeronaves(); track a.idAeronave) {
+              <option [ngValue]="a.idAeronave">
+                #{{ a.idAeronave }} · {{ a.nombre }} ({{ a.numPasajerosActual }} a bordo ahora)
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Fecha de Revisión *</span>
+          <input type="date" name="fecha" [(ngModel)]="fecha" />
+        </label>
+
+        <p class="info-note">
+          La lista de pasajeros registrados se captura automáticamente desde <code>aeronaveRevisada.pasajerosActuales</code>
+          y permanecerá inalterable aunque los marcianos bajen después.
+        </p>
+
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Registrando...' : 'Registrar Revisión' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Histórico de Revisiones ({{ revisiones().length }})</h2>
+      </div>
+
+      @if (revisiones().length === 0) {
+        <p class="empty-state">No existen revisiones registradas en el histórico.</p>
+      } @else {
+        <div class="history-list">
+          @for (r of revisiones(); track r.idRevision) {
+            <div class="history-card">
+              <div class="history-card__head">
+                <div>
+                  <strong>Revisión #{{ r.idRevision }} · {{ r.fecha }}</strong>
+                  <p class="muted">
+                    Revisor: {{ r.nombreRevisor }} · Aeronave #{{ r.aeronaveRevisada.idAeronave }}
+                    {{ r.aeronaveRevisada.nombre }} ({{ r.aeronaveRevisada.nombreOrigen }} → {{ r.aeronaveRevisada.nombreDestino }})
+                  </p>
+                </div>
+                <app-status-badge [status]="r.estado" />
+              </div>
+
+              <div class="snapshot">
+                <span class="snapshot__label">
+                  Pasajeros registrados en ese instante ({{ r.pasajerosRegistrados.length }}):
+                </span>
+                @if (r.pasajerosRegistrados.length === 0) {
+                  <span class="muted">Aeronave sin pasajeros en el momento de la revisión.</span>
+                } @else {
+                  <div class="chip-list">
+                    @for (p of r.pasajerosRegistrados; track p.idPasajero) {
+                      <span class="chip">#{{ p.idPasajero }} · {{ p.nombre }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

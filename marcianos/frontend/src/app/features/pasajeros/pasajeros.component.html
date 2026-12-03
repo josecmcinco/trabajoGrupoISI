@@ -1,0 +1,96 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Modelo de Objetos &amp; Dinámico · Pasajero</p>
+      <h1>Pasajeros Marcianos</h1>
+      <p class="subtitle">Alta de marcianos y transiciones de embarque/desembarque (<code>Disponible ↔ ABordo</code>).</p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="cargarDatos()" [disabled]="loading()">
+      Actualizar lista
+    </button>
+  </header>
+
+  <div class="module-grid">
+    <article class="panel">
+      <h2>Alta de Pasajero</h2>
+      <p class="panel-desc">Evento de creación <code>newPasajero(nombre)</code> · ID autoincremental</p>
+
+      <form (ngSubmit)="crearPasajero()" class="form-stack">
+
+        <label class="field">
+          <span>Nombre *</span>
+          <input type="text" name="nombre" [(ngModel)]="nombre" placeholder="Ej. Zorg-9" />
+        </label>
+
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Creando...' : 'Crear Pasajero' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Censo de Pasajeros ({{ pasajeros().length }})</h2>
+      </div>
+
+      @if (pasajeros().length === 0) {
+        <p class="empty-state">No hay pasajeros registrados todavía.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Estado (DTE)</th>
+                <th>Aeronave Actual</th>
+                <th>Operación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pasajeros(); track p.idPasajero) {
+                <tr>
+                  <td><strong>#{{ p.idPasajero }}</strong></td>
+                  <td>{{ p.nombre }}</td>
+                  <td><app-status-badge [status]="p.estado" /></td>
+                  <td>
+                    @if (p.aeronaveActual; as aero) {
+                      <strong>#{{ aero.idAeronave }}</strong> · {{ aero.nombre }}
+                    } @else {
+                      <span class="muted">Sin asignar</span>
+                    }
+                  </td>
+                  <td>
+                    @if (p.estado === 'DISPONIBLE') {
+                      <div class="action-row">
+                        <select
+                          [name]="'aero-' + p.idPasajero"
+                          [(ngModel)]="seleccionAeronave[p.idPasajero]"
+                          class="select-compact"
+                        >
+                          <option [ngValue]="null">Elegir aeronave...</option>
+                          @for (a of aeronaves(); track a.idAeronave) {
+                            <option [ngValue]="a.idAeronave">
+                              #{{ a.idAeronave }} {{ a.nombre }} ({{ a.numPasajerosActual }}/{{ a.maxMarcianos }})
+                            </option>
+                          }
+                        </select>
+                        <button type="button" class="btn btn--primary btn--small" (click)="subirAeronave(p.idPasajero)">
+                          Subir
+                        </button>
+                      </div>
+                    } @else {
+                      <button type="button" class="btn btn--danger btn--small" (click)="bajarAeronave(p)">
+                        Bajar de #{{ p.aeronaveActual?.idAeronave }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

@@ -1,0 +1,167 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Modelo de Objetos · Aeronave</p>
+      <h1>Aeronaves y Embarque</h1>
+      <p class="subtitle">Gestión de flota, capacidad máxima, rutas entre naves nodriza y control de pasajeros a bordo.</p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="cargarDatos()" [disabled]="loading()">
+      Actualizar flota
+    </button>
+  </header>
+
+  <div class="module-grid">
+    <article class="panel">
+      <h2>Nueva Aeronave</h2>
+      <p class="panel-desc">Evento <code>newAeronave(nombre, maxMarcianos, naveOrigen, naveDestino)</code> · ID autoincremental</p>
+
+      <form (ngSubmit)="crearAeronave()" class="form-stack">
+
+        <label class="field">
+          <span>Nombre *</span>
+          <input type="text" name="nombre" [(ngModel)]="nombre" placeholder="Ej. Expreso Phobos-1" />
+        </label>
+
+        <label class="field">
+          <span>Máximo de Marcianos *</span>
+          <input type="number" name="maxMarcianos" [(ngModel)]="maxMarcianos" placeholder="Ej. 12" />
+        </label>
+
+        <label class="field">
+          <span>Nave Nodriza Origen *</span>
+          <select name="idNaveOrigen" [(ngModel)]="idNaveOrigen">
+            <option [ngValue]="null">-- Seleccionar origen --</option>
+            @for (n of naves(); track n.idNaveNodriza) {
+              <option [ngValue]="n.idNaveNodriza">#{{ n.idNaveNodriza }} · {{ n.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Nave Nodriza Destino * (puede coincidir en ruta turística)</span>
+          <select name="idNaveDestino" [(ngModel)]="idNaveDestino">
+            <option [ngValue]="null">-- Seleccionar destino --</option>
+            @for (n of naves(); track n.idNaveNodriza) {
+              <option [ngValue]="n.idNaveNodriza">#{{ n.idNaveNodriza }} · {{ n.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Registrando...' : 'Crear Aeronave' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Flota Registrada ({{ aeronaves().length }})</h2>
+      </div>
+
+      @if (aeronaves().length === 0) {
+        <p class="empty-state">No hay aeronaves dadas de alta.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Ruta</th>
+                <th>Ocupación</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of aeronaves(); track a.idAeronave) {
+                <tr [class.row-selected]="selectedAeronaveId() === a.idAeronave">
+                  <td><strong>#{{ a.idAeronave }}</strong></td>
+                  <td>{{ a.nombre }}</td>
+                  <td>
+                    {{ a.naveOrigen.nombre }} → {{ a.naveDestino.nombre }}
+                    @if (a.naveOrigen.idNaveNodriza === a.naveDestino.idNaveNodriza) {
+                      <span class="pill">Turística</span>
+                    }
+                  </td>
+                  <td><strong>{{ a.numPasajerosActual }}</strong> / {{ a.maxMarcianos }}</td>
+                  <td><app-status-badge [status]="a.estado" /></td>
+                  <td>
+                    <button type="button" class="btn btn--small" (click)="seleccionarAeronave(a.idAeronave)">
+                      Gestionar pasaje
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+
+  @if (selectedAeronave(); as aero) {
+    <article class="panel boarding-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Pasajeros a bordo de #{{ aero.idAeronave }} · {{ aero.nombre }}</h2>
+          <p class="panel-desc">
+            Ocupación actual (atributo derivado <code>numPasajerosActual</code>):
+            <strong>{{ aero.numPasajerosActual }} / {{ aero.maxMarcianos }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="boarding-grid">
+        <div class="boarding-assign">
+          <h3>Asignar Pasajero (<code>asignarPasajero</code>)</h3>
+          <form (ngSubmit)="asignarPasajero()" class="inline-form">
+            <select name="idPasajeroAAsignar" [(ngModel)]="idPasajeroAAsignar">
+              <option [ngValue]="null">-- Seleccionar pasajero --</option>
+              @for (p of pasajeros(); track p.idPasajero) {
+                <option [ngValue]="p.idPasajero">
+                  #{{ p.idPasajero }} · {{ p.nombre }} ({{ p.estado === 'ABORDO' ? 'A bordo de #' + p.aeronaveActual?.idAeronave : 'Disponible' }})
+                </option>
+              }
+            </select>
+            <button type="submit" class="btn btn--primary">Subir pasajero</button>
+          </form>
+        </div>
+
+        <div>
+          <h3>Lista a bordo (<code>consultarPasajerosABordo</code>)</h3>
+          @if (pasajerosABordo().length === 0) {
+            <p class="empty-state">No hay pasajeros actualmente a bordo de esta aeronave.</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of pasajerosABordo(); track p.idPasajero) {
+                    <tr>
+                      <td><strong>#{{ p.idPasajero }}</strong></td>
+                      <td>{{ p.nombre }}</td>
+                      <td><app-status-badge [status]="p.estado" /></td>
+                      <td>
+                        <button type="button" class="btn btn--danger btn--small" (click)="bajarPasajero(p.idPasajero)">
+                          Bajar pasajero
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </article>
+  }
+</section>

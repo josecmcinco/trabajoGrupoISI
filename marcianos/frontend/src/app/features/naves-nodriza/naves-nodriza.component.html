@@ -1,0 +1,62 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Modelo de Objetos · NaveNodriza</p>
+      <h1>Naves Nodriza</h1>
+      <p class="subtitle">Ciudades espaciales flotantes de origen y destino para las aeronaves de transporte.</p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="cargarNaves()" [disabled]="loading()">
+      Actualizar lista
+    </button>
+  </header>
+
+  <div class="module-grid">
+    <article class="panel">
+      <h2>Registrar Nave Nodriza</h2>
+      <p class="panel-desc">Evento de creación <code>newNaveNodriza(nombre)</code> · ID autoincremental</p>
+
+      <form (ngSubmit)="crearNaveNodriza()" class="form-stack">
+
+        <label class="field">
+          <span>Nombre *</span>
+          <input type="text" name="nombre" [(ngModel)]="nombre" placeholder="Ej. Ciudad Olympus Mons" />
+        </label>
+
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Creando...' : 'Crear Nave Nodriza' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Listado de Naves Nodriza ({{ naves().length }})</h2>
+      </div>
+
+      @if (naves().length === 0) {
+        <p class="empty-state">No existen naves nodriza registradas en el sistema.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Estado (DTE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of naves(); track n.idNaveNodriza) {
+                <tr>
+                  <td><strong>#{{ n.idNaveNodriza }}</strong></td>
+                  <td>{{ n.nombre }}</td>
+                  <td><app-status-badge [status]="n.estado" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </article>
+  </div>
+</section>

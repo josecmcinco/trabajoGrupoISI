@@ -1,0 +1,32 @@
+.boarding-panel {
+  margin-top: 0.5rem;
+}
+
+.boarding-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.4fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .boarding-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.boarding-assign h3,
+.boarding-grid h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.98rem;
+  color: #e2e8f0;
+}
+
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row-selected {
+  background: rgba(56, 189, 248, 0.08);
+}

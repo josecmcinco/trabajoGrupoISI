@@ -1,0 +1,102 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Dirección General de Tráfico Espacial (DGTE)</p>
+      <h1>Centro de Control SIGEM</h1>
+      <p class="subtitle">Monitorización de rutas intergalácticas, ocupación de aeronaves y registro diario de revisiones.</p>
+    </div>
+    <button type="button" class="btn btn--ghost" (click)="cargarResumen()" [disabled]="loading()">
+      {{ loading() ? 'Sincronizando...' : 'Actualizar telemetría' }}
+    </button>
+  </header>
+
+  <div class="kpi-grid">
+    <a routerLink="/naves-nodriza" class="kpi-card">
+      <span class="kpi-label">Naves Nodriza</span>
+      <strong class="kpi-value">{{ naves().length }}</strong>
+      <span class="kpi-hint">Ciudades flotantes activas</span>
+    </a>
+
+    <a routerLink="/aeronaves" class="kpi-card">
+      <span class="kpi-label">Aeronaves en Servicio</span>
+      <strong class="kpi-value">{{ aeronaves().length }}</strong>
+      <span class="kpi-hint">Capacidad total: {{ capacidadTotal() }} marcianos</span>
+    </a>
+
+    <a routerLink="/pasajeros" class="kpi-card">
+      <span class="kpi-label">Pasajeros Marcianos</span>
+      <strong class="kpi-value">{{ pasajeros().length }}</strong>
+      <span class="kpi-hint">{{ pasajerosABordoCount() }} actualmente a bordo</span>
+    </a>
+
+    <a routerLink="/revisiones" class="kpi-card">
+      <span class="kpi-label">Revisiones Históricas</span>
+      <strong class="kpi-value">{{ revisiones().length }}</strong>
+      <span class="kpi-hint">Instantáneas inmutables registradas</span>
+    </a>
+  </div>
+
+  <div class="dashboard-split">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Estado de la Flota</h2>
+        <a routerLink="/aeronaves" class="link-action">Gestionar aeronaves →</a>
+      </div>
+
+      @if (aeronaves().length === 0) {
+        <p class="empty-state">No hay aeronaves registradas todavía. Crea una nave nodriza y una aeronave para iniciar el tráfico espacial.</p>
+      } @else {
+        <div class="fleet-list">
+          @for (a of aeronaves(); track a.idAeronave) {
+            <div class="fleet-item">
+              <div class="fleet-item__top">
+                <div>
+                  <strong>#{{ a.idAeronave }} · {{ a.nombre }}</strong>
+                  <span class="route-tag">
+                    {{ a.naveOrigen.nombre }} → {{ a.naveDestino.nombre }}
+                    @if (a.naveOrigen.idNaveNodriza === a.naveDestino.idNaveNodriza) {
+                      (Turística)
+                    }
+                  </span>
+                </div>
+                <app-status-badge [status]="a.estado" />
+              </div>
+              <div class="occupancy">
+                <div class="occupancy__bar">
+                  <div class="occupancy__fill" [style.width.%]="ocupacionPorcentaje(a)"></div>
+                </div>
+                <span class="occupancy__text">{{ a.numPasajerosActual }} / {{ a.maxMarcianos }} marcianos</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Últimas Revisiones DGTE</h2>
+        <a routerLink="/revisiones" class="link-action">Ver histórico →</a>
+      </div>
+
+      @if (revisiones().length === 0) {
+        <p class="empty-state">No se han registrado revisiones todavía.</p>
+      } @else {
+        <div class="revision-list">
+          @for (r of revisiones().slice(0, 5); track r.idRevision) {
+            <div class="revision-item">
+              <div>
+                <strong>Rev. #{{ r.idRevision }} · {{ r.aeronaveRevisada.nombre }}</strong>
+                <p class="muted">Revisor: {{ r.nombreRevisor }} · Fecha: {{ r.fecha }}</p>
+              </div>
+              <div class="revision-meta">
+                <span class="pill">{{ r.pasajerosRegistrados.length }} registrados</span>
+                <app-status-badge [status]="r.estado" />
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+  </div>
+</section>

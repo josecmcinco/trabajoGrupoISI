@@ -1,0 +1,40 @@
+<app-notification-banner />
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand__mark">SG</div>
+      <div>
+        <strong class="brand__title">SIGEM</strong>
+        <span class="brand__sub">DGTE · Naves Marcianas</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <a routerLink="/dashboard" routerLinkActive="nav__link--active" class="nav__link">
+        Panel de Control
+      </a>
+      <a routerLink="/naves-nodriza" routerLinkActive="nav__link--active" class="nav__link">
+        Naves Nodriza
+      </a>
+      <a routerLink="/aeronaves" routerLinkActive="nav__link--active" class="nav__link">
+        Aeronaves y Embarque
+      </a>
+      <a routerLink="/pasajeros" routerLinkActive="nav__link--active" class="nav__link">
+        Pasajeros Marcianos
+      </a>
+      <a routerLink="/revisiones" routerLinkActive="nav__link--active" class="nav__link">
+        Revisiones DGTE
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <span class="role-pill">Agente: EmpleadoDGTE</span>
+      <p>Compilado OO-Method · MDA</p>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
